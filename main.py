@@ -96,6 +96,7 @@ def build(cuda_version=CUDA_VERSION,
           python_version=PYTHON_VERSION,
           enable_gridui=ENABLE_GRIDUI,
           image_name="torch",
+          image_tag="latest",
           output_path=os.getcwd(),
           skip_apptainer=False):
     """
@@ -108,7 +109,8 @@ def build(cuda_version=CUDA_VERSION,
         torch_version=torch_version,
         python_version=python_version,
         enable_gridui=enable_gridui,
-        image_name=image_name
+        image_name=image_name,
+        image_tag=image_tag
     )
     
     # 2. Use Apptainer to create the SIF image
@@ -127,19 +129,21 @@ def main():
     # Setup argparse to grab configurations from the command line
     parser = argparse.ArgumentParser(description="Build Docker and Apptainer PyTorch images.")
     
-    parser.add_argument('--cuda', choices=CUDA_VERSIONS, default=CUDA_VERSION, 
-                        help=f"CUDA version to use (default: {CUDA_VERSION})")
-    parser.add_argument('--torch', choices=TORCH_VERSIONS, default=TORCH_VERSION, 
-                        help=f"PyTorch version to use (default: {TORCH_VERSION})")
-    parser.add_argument('--python', choices=PYTHON_VERSIONS, default=PYTHON_VERSION, 
-                        help=f"Python version to use (default: {PYTHON_VERSION})")
-    parser.add_argument('--disable-gridui', action='store_true', 
+    parser.add_argument('-c', '--cuda', default=CUDA_VERSION, 
+                        help=f"CUDA version to use (default: {CUDA_VERSION}).\nOptions: [13.0,12.8,12.6,12.4,12.1,11.8]")
+    parser.add_argument('-t', '--torch', default=TORCH_VERSION, 
+                        help=f"PyTorch version to use (default: {TORCH_VERSION}).\nOptions: [2.10.0,2.9.1,2.8.0,2.7.1,2.6.0,2.5.1,2.4.1,2.3.1,2.2.2,2.1.2,2.0.1]")
+    parser.add_argument('-py', '--python', default=PYTHON_VERSION, 
+                        help=f"Python version to use (default: {PYTHON_VERSION}).\nOptions: [3.13,3.11,3.10]")
+    parser.add_argument('-dg', '--disable-gridui', action='store_true', 
                         help="Disable GridUI in the build arguments")
-    parser.add_argument('--no-apptainer', action='store_true', 
+    parser.add_argument('-na', '--no-apptainer', action='store_true', 
                         help="Skip the Apptainer SIF image creation step")
-    parser.add_argument('--image-name', default="torch", type=str, 
+    parser.add_argument('-img', '--image-name', default="torch", type=str, 
                         help="The base name for the docker image")
-    parser.add_argument('--output-path', default=os.getcwd(), type=str, 
+    parser.add_argument('-tag', '--image-tag', default="latest", type=str, 
+                        help="The tag for the docker image")
+    parser.add_argument('-o', '--output-path', default=os.getcwd(), type=str, 
                         help="Directory to save the Apptainer .sif image")
     parser.add_argument('--all', action='store_true',
                         help="Build all possible images. JUST FOR DEVELOPERS!")
@@ -153,6 +157,7 @@ def main():
               python_version=args.python,
               enable_gridui=not args.disable_gridui,
               image_name=args.image_name,
+              image_tag=args.image_tag,
               output_path=args.output_path,
               skip_apptainer=args.no_apptainer
               )
@@ -181,6 +186,7 @@ def main():
                     python_version=python_version,
                     enable_gridui=not args.disable_gridui,
                     image_name=args.image_name,
+                    image_tag=args.image_tag,
                     output_path=args.output_path,
                     skip_apptainer=args.no_apptainer
                 )
